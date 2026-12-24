@@ -9,8 +9,8 @@ android {
     defaultConfig {
         minSdk = 28
         targetSdk = 37
-        versionCode = 32
-        versionName = "5.1.2"
+        versionCode = 33
+        versionName = "5.1.3"
 
         androidResources {
             localeFilters += listOf("en")
