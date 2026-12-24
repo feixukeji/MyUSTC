@@ -1,9 +1,9 @@
 [versions]
 appcompat = "1.8.0"
 asms = "1.8.7.2"
-common = "9.9.10"
+common = "10.0.2"
 constraintlayout = "2.2.2"
-coreKtx = "1.19.0"
+coreKtx = "1.20.0"
 coreRemoteviews = "1.1.0"
 material = "1.14.0"
 swiperefreshlayout = "1.2.0"
