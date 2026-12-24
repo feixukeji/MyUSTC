@@ -443,14 +443,20 @@ class Browser(
                                         "examsStr='';\n" +
                                                 "timer=window.setInterval(()=>{\n" +
                                                 "    examsElem=document.getElementById('exams');\n" +
+                                                "    emptyTip=document.querySelector('.exam-empty-tip');\n" +
                                                 "    if(examsElem){\n" +
                                                 "        window.clearInterval(timer);\n" +
                                                 "        exams=examsElem.getElementsByTagName('tr');\n" +
                                                 "        for(i=1;i<exams.length;++i){\n" +
                                                 "            exam=exams[i].getElementsByTagName('td');\n" +
-                                                "            examsStr=examsStr+exam[2].innerHTML+','+exam[4].innerHTML+','+exam[3].innerHTML+';';\n" +
+                                                "            if(exam.length>=5){\n" +
+                                                "                examsStr=examsStr+exam[2].innerHTML+','+exam[4].innerHTML+','+exam[3].innerHTML+';';\n" +
+                                                "            }\n" +
                                                 "        }\n" +
                                                 "        Android.importExam(examsStr);\n" +
+                                                "    }else if(emptyTip || (document.readyState==='complete' && document.body && document.body.innerText.includes('暂无考试信息'))){\n" +
+                                                "        window.clearInterval(timer);\n" +
+                                                "        Android.importExam('');\n" +
                                                 "    }\n" +
                                                 "},200);"
                                     ) {} //获取考试信息
