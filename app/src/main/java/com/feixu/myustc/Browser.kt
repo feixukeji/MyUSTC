@@ -36,6 +36,18 @@ import java.util.Locale
 import androidx.core.view.isVisible
 
 
+private fun matchesPageUrl(url: String?, baseUrl: String): Boolean {
+    if (url == null) return false
+    val target = Uri.parse(url)
+    val base = Uri.parse(baseUrl)
+    if (!target.scheme.equals(base.scheme, ignoreCase = true)
+        || !target.host.equals(base.host, ignoreCase = true)
+    ) return false
+    val path = target.path ?: return false
+    val basePath = base.path ?: return false
+    return path == basePath || path.startsWith("$basePath/")
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 class Browser(
     private val mActivity: Activity,
@@ -396,12 +408,20 @@ class Browser(
                                 view.url?.startsWith(mActivity.getString(R.string.graduate_student_platform_url)) == true -> //研究生综合服务平台
                                     view.evaluateJavascript("document.getElementsByName('viewport')[0].content='width=1300,initial-scale=0.2'") {}
 
-                                view.url?.startsWith(mActivity.getString(R.string.course_table_url) + '/') == true -> { //本科生课程表
+                                matchesPageUrl(view.url, mActivity.getString(R.string.course_table_url)) -> { //本科生课程表
                                     view.evaluateJavascript(
-                                        "timer = window.setInterval( () => {\n" +
+                                        "function getCourseTableId() {\n" +
+                                                "    if (window.dataId != null && /^\\d+$/.test(String(window.dataId))) return String(window.dataId);\n" +
+                                                "    if (window.studentId != null && /^\\d+$/.test(String(window.studentId))) return String(window.studentId);\n" +
+                                                "    var match = document.documentElement.innerHTML.match(/var\\s+(?:dataId|studentId)\\s*=\\s*(\\d+)/);\n" +
+                                                "    if (match) return match[1];\n" +
+                                                "    var pathId = location.pathname.split('/').filter(Boolean).pop() || '';\n" +
+                                                "    return /^\\d+$/.test(pathId) ? pathId : '';\n" +
+                                                "}\n" +
+                                                "timer = window.setInterval( () => {\n" +
                                                 "    semesterElem = document.getElementsByClassName('item')[0];\n" +
                                                 "    startDateElem = document.getElementById('startDate');\n" +
-                                                "    id = location.pathname.split('/').filter(Boolean).pop();\n" +
+                                                "    id = getCourseTableId();\n" +
                                                 "    if (semesterElem && startDateElem && id) {\n" +
                                                 "        window.clearInterval(timer);\n" +
                                                 "        Android.importStartDate(startDateElem.textContent || '');\n" +
@@ -418,7 +438,7 @@ class Browser(
                                     ) {} //获取JSON课程表
                                 }
 
-                                view.url?.startsWith(mActivity.getString(R.string.exam_arrange_url) + '/') == true -> { //考试信息
+                                matchesPageUrl(view.url, mActivity.getString(R.string.exam_arrange_url)) -> { //考试信息
                                     view.evaluateJavascript(
                                         "examsStr='';\n" +
                                                 "timer=window.setInterval(()=>{\n" +
