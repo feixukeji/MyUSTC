@@ -449,9 +449,7 @@ class Browser(
                                                 "        exams=examsElem.getElementsByTagName('tr');\n" +
                                                 "        for(i=1;i<exams.length;++i){\n" +
                                                 "            exam=exams[i].getElementsByTagName('td');\n" +
-                                                "            if(exam.length>=5){\n" +
-                                                "                examsStr=examsStr+exam[2].innerHTML+','+exam[4].innerHTML+','+exam[3].innerHTML+';';\n" +
-                                                "            }\n" +
+                                                "            examsStr=examsStr+exam[2].innerHTML+','+exam[4].innerHTML+','+exam[3].innerHTML+';';\n" +
                                                 "        }\n" +
                                                 "        Android.importExam(examsStr);\n" +
                                                 "    }else if(emptyTip || (document.readyState==='complete' && document.body && document.body.innerText.includes('暂无考试信息'))){\n" +
