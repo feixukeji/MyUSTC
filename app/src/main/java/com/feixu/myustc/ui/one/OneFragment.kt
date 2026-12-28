@@ -33,6 +33,7 @@ import com.feixu.myustc.TasksAdapter
 import com.feixu.myustc.TasksHelper
 import com.feixu.myustc.TodayCourseProvider
 import com.feixu.myustc.TodayCoursesAdapter
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -123,7 +124,9 @@ class OneFragment : Fragment() {
                 val punchButton = root.findViewById<Button>(R.id.punch)
                 punchButton.visibility = View.VISIBLE
                 punchButton.setOnClickListener {
-                    punchRecord.edit { putString("Fortune", FortuneData.fortunes.random()) } //随机运势
+                    punchRecord.edit {
+                        putString("Fortune", if (hasExamToday()) "大吉" else FortuneData.fortunes.random())
+                    } //随机运势；考试当天固定大吉
                     val fortuneDetail = FortuneData.things.shuffled() //随机宜忌
                     punchRecord.edit { putString("Good", fortuneDetail[0].brief) }
                     punchRecord.edit { putString("GoodDetail", fortuneDetail[0].good) }
@@ -161,11 +164,12 @@ class OneFragment : Fragment() {
         //显示今日运势
         val root = rootView ?: return
         val punchRecord = requireContext().getSharedPreferences("Punch", MODE_PRIVATE)
-        val fortune = punchRecord.getString("Fortune", "")
+        val examDay = hasExamToday()
+        val fortune = if (examDay) "大吉" else punchRecord.getString("Fortune", "")
 
         root.findViewById<TextView>(R.id.welcome).text = "今日运势"
         val fortuneText: TextView = root.findViewById(R.id.fortune)
-        fortuneText.text = "§ $fortune §"
+        fortuneText.text = if (examDay) "§ 诸事大吉 §" else "§ $fortune §"
         fortuneText.visibility = View.VISIBLE
 
         val goodText: TextView = root.findViewById(R.id.good)
@@ -174,6 +178,10 @@ class OneFragment : Fragment() {
         val badDetailText: TextView = root.findViewById(R.id.bad_detail)
         val goodLinearLayout: LinearLayout = root.findViewById(R.id.good_linearLayout)
         val badLinearLayout: LinearLayout = root.findViewById(R.id.bad_linearLayout)
+        goodLinearLayout.visibility = View.GONE
+        badLinearLayout.visibility = View.GONE
+        goodDetailText.visibility = View.VISIBLE
+        badDetailText.visibility = View.VISIBLE
         when (fortune) {
             "大吉" -> {
                 goodText.text = "诸事皆宜"
@@ -200,6 +208,13 @@ class OneFragment : Fragment() {
         root.findViewById<Button>(R.id.punch).visibility = View.GONE
 
         root.findViewById<TextView>(R.id.punch_times).text = "我的科大·已签到" + punchRecord.getInt("PunchTimes", 0) + "天"
+    }
+
+    private fun hasExamToday(): Boolean {
+        val today = LocalDate.now()
+        return ExamHelper.readExams(requireContext()).any {
+            ExamHelper.parseStartTime(it)?.toLocalDate() == today
+        }
     }
 
     private fun loadCommonUse() {
