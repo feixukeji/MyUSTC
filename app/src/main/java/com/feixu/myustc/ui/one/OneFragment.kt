@@ -182,26 +182,28 @@ class OneFragment : Fragment() {
         badLinearLayout.visibility = View.GONE
         goodDetailText.visibility = View.VISIBLE
         badDetailText.visibility = View.VISIBLE
-        when (fortune) {
-            "大吉" -> {
-                goodText.text = "诸事皆宜"
-                goodDetailText.visibility = View.GONE
-                goodLinearLayout.visibility = View.VISIBLE
-            }
+        if (!examDay) {
+            when (fortune) {
+                "大吉" -> {
+                    goodText.text = "诸事皆宜"
+                    goodDetailText.visibility = View.GONE
+                    goodLinearLayout.visibility = View.VISIBLE
+                }
 
-            "大寄" -> {
-                badText.text = "诸事皆寄"
-                badDetailText.visibility = View.GONE
-                badLinearLayout.visibility = View.VISIBLE
-            }
+                "大寄" -> {
+                    badText.text = "诸事皆寄"
+                    badDetailText.visibility = View.GONE
+                    badLinearLayout.visibility = View.VISIBLE
+                }
 
-            else -> {
-                goodText.text = "宜：" + punchRecord.getString("Good", "")
-                goodDetailText.text = punchRecord.getString("GoodDetail", "")
-                badText.text = "忌：" + punchRecord.getString("Bad", "")
-                badDetailText.text = punchRecord.getString("BadDetail", "")
-                goodLinearLayout.visibility = View.VISIBLE
-                badLinearLayout.visibility = View.VISIBLE
+                else -> {
+                    goodText.text = "宜：" + punchRecord.getString("Good", "")
+                    goodDetailText.text = punchRecord.getString("GoodDetail", "")
+                    badText.text = "忌：" + punchRecord.getString("Bad", "")
+                    badDetailText.text = punchRecord.getString("BadDetail", "")
+                    goodLinearLayout.visibility = View.VISIBLE
+                    badLinearLayout.visibility = View.VISIBLE
+                }
             }
         }
 
